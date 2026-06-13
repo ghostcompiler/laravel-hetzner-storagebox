@@ -1,16 +1,25 @@
+<p align="center">
+  <img src="https://res.cloudinary.com/djgvfl1tv/image/upload/v1780666791/logo_mqnqn4.png" alt="Laravel Hetzner Storage Box" width="180">
+</p>
 
+<h1 align="center">Laravel Hetzner Storage Box SDK</h1>
 
-# Laravel Hetzner Storage Box SDK
+<p align="center">
+  A premium, feature-rich PHP SDK and Laravel integration for the Hetzner Storage Box API, featuring rate-limit handling, automatic retries, and concurrent batch operations.
+</p>
 
-A premium, feature-rich PHP SDK and Laravel integration for the Hetzner Storage Box API, featuring rate-limit handling, automatic retries, and concurrent batch operations.
-
-
+<p align="center">
+  <img src="https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel">
+  <img src="https://img.shields.io/badge/PHP-8.2%20to%208.5-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP Version">
+  <img src="https://img.shields.io/badge/Hetzner--Storage--Box-API-D85012?style=for-the-badge" alt="Hetzner Storage Box API">
+  <img src="https://img.shields.io/badge/Built%20By-Ghost%20Compiler-0F172A?style=for-the-badge" alt="Ghost Compiler">
+</p>
 
 ---
 
 ## Features
 
-- **100% Endpoint Coverage**: Complete implementation of all storage boxes, storage box types, actions, and locations.
+- **100% Endpoint Coverage**: Complete implementation of all storage boxes, subaccounts, snapshots, actions, and locations.
 - **Fail-Safe Retries & Backoff**: Robust exponential backoff and rate-limit parsing handling `RateLimit-Reset` response headers automatically.
 - **Concurrently Pooled Processing**: Execute calls asynchronously or concurrently in batches.
 - **Dynamic Filter Builder**: Fluent query-building for filtering, page indexing, and sorting.
@@ -27,7 +36,7 @@ Install the package via Composer:
 composer require ghostcompiler/laravel-hetzner-storagebox
 ```
 
-Publish the configuration file:
+Publish the configuration file using our simplified command installer:
 
 ```bash
 php artisan ghost:storagebox install
@@ -71,7 +80,6 @@ $boxes = HetznerStorageBox('your_dynamic_token_here')->storageBoxes()->get();
 ### Storage Boxes
 
 #### Listing and Filtering Storage Boxes
-
 ```php
 use GhostCompiler\Hetzner\StorageBox\Facades\HetznerStorageBox;
 
@@ -88,7 +96,6 @@ foreach ($boxes as $box) {
 ```
 
 #### Paginated Results
-
 ```php
 $paginated = HetznerStorageBox::storageBoxes()->paginate(25, 2);
 
@@ -99,7 +106,6 @@ echo "Page: " . $meta->page . " of " . $meta->lastPage;
 ```
 
 #### Creating and Deleting a Storage Box
-
 ```php
 // Create a new storage box
 $response = HetznerStorageBox::storageBoxes()->create([
@@ -122,10 +128,9 @@ if ($deleteAction) {
 ```
 
 #### Triggering Storage Box Actions
-
 ```php
 // Reset Storage Box password
-$action = HetznerStorageBox::storageBoxes()->resetPassword($boxId, 'new_secure_password');
+$action = HetznerStorageBox::storageBoxes()->resetPassword($boxId, 'new_secure_password_123');
 echo "Action status: " . $action->status; // running / success
 
 // Change delete protection
@@ -133,7 +138,6 @@ HetznerStorageBox::storageBoxes()->changeProtection($boxId, true);
 ```
 
 #### Listing Storage Box Folders
-
 ```php
 $folders = HetznerStorageBox::storageBoxes()->folders($boxId, '/backups');
 foreach ($folders['folders'] as $folder) {
@@ -143,8 +147,60 @@ foreach ($folders['folders'] as $folder) {
 
 ---
 
-### Asynchronous Requests
+### Subaccounts
 
+Manage directories and access protocols for subaccounts.
+
+```php
+$subaccountsManager = HetznerStorageBox::storageBoxes()->subaccounts($boxId);
+
+// List subaccounts
+$subaccounts = $subaccountsManager->all();
+
+// Create a subaccount
+$sub = $subaccountsManager->create([
+    'name' => 'upload-sub',
+    'description' => 'Subaccount for uploads',
+    'home_directory' => '/uploads',
+    'access_settings' => [
+        'samba_enabled' => false,
+        'ssh_enabled' => true,
+        'webdav_enabled' => true,
+        'read_only' => false
+    ]
+]);
+
+// Reset subaccount password
+$subaccountsManager->resetPassword($sub->id, 'SecurePassword123!');
+```
+
+---
+
+### Snapshots
+
+Manage point-in-time filesystem snapshots.
+
+```php
+$snapshotsManager = HetznerStorageBox::storageBoxes()->snapshots($boxId);
+
+// List snapshots
+$snapshots = $snapshotsManager->all();
+
+// Create a snapshot
+$snapshot = $snapshotsManager->create([
+    'description' => 'Daily backup snapshot',
+    'labels' => [
+        'env' => 'production'
+    ]
+]);
+
+// Delete a snapshot
+$snapshotsManager->delete($snapshot->id);
+```
+
+---
+
+### Asynchronous Requests
 ```php
 // Return a Guzzle Promise immediately
 $promise = HetznerStorageBox::storageBoxes()->async()->all();
@@ -156,7 +212,6 @@ $boxes = $promise->wait();
 ---
 
 ### Batch Concurrent Operations
-
 ```php
 // Execute multiple queries concurrently
 $results = HetznerStorageBox::batch([
@@ -173,7 +228,6 @@ $type = $results[2];
 ---
 
 ### Exception Handling
-
 All exceptions inherit from `GhostCompiler\Hetzner\StorageBox\Exceptions\HetznerException`.
 
 ```php
@@ -202,19 +256,16 @@ try {
 ## Static Analysis & Linting
 
 Run PHPStan static analysis:
-
 ```bash
 vendor/bin/phpstan analyse
 ```
 
 Run Psalm static analysis:
-
 ```bash
 vendor/bin/psalm
 ```
 
 Format code with Pint:
-
 ```bash
 vendor/bin/pint
 ```
@@ -225,9 +276,10 @@ vendor/bin/pint
 
 Built using **ServBay**
 
-
+<p align="center">
+  <img src="https://res.cloudinary.com/djgvfl1tv/image/upload/v1780667063/servbay_edc7jz.png" alt="ServBay" width="120">
+</p>
 
 - Mac M4 Tested
 - macOS Apple Silicon
 - Powered by ServBay
-
