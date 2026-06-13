@@ -179,104 +179,84 @@ $tenantBoxes = HetznerStorageBox('tenant_specific_token')->storageBoxes()->get()
 
       <section id="storage-boxes" data-title="Storage Boxes">
         <h2>Storage Boxes</h2>
-        <p>Manage Storage Box resources, configure properties, reset passwords, update access settings, and rollback snapshots.</p>
+        <p>Create, paginate, update, delete, scale, reset passwords, change protection, and manage access parameters (Samba, SSH, WebDAV, etc.) for Storage Boxes.</p>
+        <pre><code>use GhostCompiler\Hetzner\StorageBox\Facades\HetznerStorageBox;
 
-        <h3>List Storage Boxes</h3>
-        <p>Retrieve a list of all Storage Box resources.</p>
-        <pre><code>$boxes = HetznerStorageBox::storageBoxes()->all();</code></pre>
-
-        <h3>Paginate Storage Boxes</h3>
-        <p>Retrieve a paginated collection of Storage Boxes.</p>
-        <pre><code>$paginated = HetznerStorageBox::storageBoxes()->paginate(15, 1);
-$boxes = $paginated->items();
-$meta = $paginated->meta();</code></pre>
-
-        <h3>Find a Storage Box</h3>
-        <p>Get the details of a single Storage Box by ID.</p>
-        <pre><code>$box = HetznerStorageBox::storageBoxes()->find(12345);</code></pre>
-
-        <h3>Create a Storage Box</h3>
-        <p>Provision a new Storage Box in a specified location and plan type.</p>
-        <pre><code>$response = HetznerStorageBox::storageBoxes()->create([
+// Create storage box
+$response = HetznerStorageBox::storageBoxes()->create([
     'name' => 'backups-prod',
     'storage_box_type' => 'bx11',
     'location' => 'fsn1',
     'password' => 'secure_password_here'
 ]);
-$box = $response->storageBox;</code></pre>
 
-        <h3>Update a Storage Box</h3>
-        <p>Update properties of an existing Storage Box.</p>
-        <pre><code>$updatedBox = HetznerStorageBox::storageBoxes()->update(12345, [
+$box = $response->storageBox;
+
+// Find storage box by ID
+$box = HetznerStorageBox::storageBoxes()->find(12345);
+
+// Paginate storage boxes
+$paginated = HetznerStorageBox::storageBoxes()->paginate(15, 1);
+$boxes = $paginated->items();
+$meta = $paginated->meta();
+
+// Update storage box details
+$updatedBox = HetznerStorageBox::storageBoxes()->update(12345, [
     'name' => 'backups-prod-v2'
-]);</code></pre>
+]);
 
-        <h3>Delete a Storage Box</h3>
-        <p>De-provision and delete a Storage Box resource.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->delete(12345);</code></pre>
+// Reset password
+HetznerStorageBox::storageBoxes()->resetPassword(12345, 'new_password_here_123');
 
-        <h3>List Folders</h3>
-        <p>Retrieve directory folders under a specific path in a Storage Box.</p>
-        <pre><code>$folders = HetznerStorageBox::storageBoxes()->folders(12345, '/backups');</code></pre>
-
-        <h3>Get Box Action History</h3>
-        <p>Retrieve list of async actions executed on a Storage Box.</p>
-        <pre><code>$boxActions = HetznerStorageBox::storageBoxes()->actions(12345);</code></pre>
-
-        <h3>Change Delete Protection</h3>
-        <p>Enable or disable delete protection to prevent accidental removal.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->changeProtection(12345, true);</code></pre>
-
-        <h3>Change Type</h3>
-        <p>Scale or change the product type plan of the Storage Box.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->changeType(12345, 'bx21');</code></pre>
-
-        <h3>Reset Password</h3>
-        <p>Reset the management password for the main Storage Box account.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->resetPassword(12345, 'new_password_here_123');</code></pre>
-
-        <h3>Update Access Settings</h3>
-        <p>Enable/disable connection protocols such as Samba, SSH, WebDAV, and ZFS.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->updateAccessSettings(12345, [
+// Update access settings
+HetznerStorageBox::storageBoxes()->updateAccessSettings(12345, [
     'samba_enabled' => true,
     'ssh_enabled' => true,
     'webdav_enabled' => false,
     'zfs_enabled' => false,
     'reachable_externally' => true
-]);</code></pre>
+]);
 
-        <h3>Rollback Snapshot</h3>
-        <p>Restore the Storage Box filesystem state using a snapshot.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->rollbackSnapshot(12345, 'snap-2026-06-13');</code></pre>
+// Change delete protection
+HetznerStorageBox::storageBoxes()->changeProtection(12345, true);
 
-        <h3>Enable Snapshot Plan</h3>
-        <p>Set a recurring automatic snapshot generation schedule.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->enableSnapshotPlan(12345, [
+// Change storage box product type
+HetznerStorageBox::storageBoxes()->changeType(12345, 'bx21');
+
+// Rollback snapshot
+HetznerStorageBox::storageBoxes()->rollbackSnapshot(12345, 'snap-2026-06-13');
+
+// Enable snapshot plan
+HetznerStorageBox::storageBoxes()->enableSnapshotPlan(12345, [
     'hour' => 4,
     'minute' => 30,
     'timezone' => 'Europe/Berlin'
-]);</code></pre>
+]);
 
-        <h3>Disable Snapshot Plan</h3>
-        <p>Remove the scheduled snapshot generation.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->disableSnapshotPlan(12345);</code></pre>
+// Disable snapshot plan
+HetznerStorageBox::storageBoxes()->disableSnapshotPlan(12345);
+
+// List folders inside storage box
+$folders = HetznerStorageBox::storageBoxes()->folders(12345, '/backups');
+
+// Delete a storage box
+HetznerStorageBox::storageBoxes()->delete(12345);</code></pre>
       </section>
 
       <section id="subaccounts" data-title="Subaccounts">
         <h2>Subaccounts</h2>
         <p>Create up to 100 subaccounts for a Storage Box. Restrict each subaccount to a specific directory with custom protocols and permissions.</p>
+        <pre><code>// Get subaccount manager for a specific Storage Box
+$subaccountsManager = HetznerStorageBox::storageBoxes()->subaccounts($boxId);
 
-        <h3>List Subaccounts</h3>
-        <p>Retrieve all subaccounts created for a specific Storage Box.</p>
-        <pre><code>$subaccounts = HetznerStorageBox::storageBoxes()->subaccounts($boxId)->all();</code></pre>
+// List all subaccounts
+$subaccounts = $subaccountsManager->all();
 
-        <h3>Get a Subaccount</h3>
-        <p>Get detailed configuration properties for a single subaccount by ID.</p>
-        <pre><code>$sub = HetznerStorageBox::storageBoxes()->subaccounts($boxId)->find(10);</code></pre>
+// Find a subaccount by ID
+$sub = $subaccountsManager->find(10);
 
-        <h3>Create a Subaccount</h3>
-        <p>Provision a new subaccount with directory restrictions and enabled protocols.</p>
-        <pre><code>$newSub = HetznerStorageBox::storageBoxes()->subaccounts($boxId)->create([
+// Create a new subaccount
+$newSub = $subaccountsManager->create([
     'name' => 'web-server-uploads',
     'description' => 'Storage for public uploads',
     'home_directory' => '/public/uploads',
@@ -287,70 +267,62 @@ $box = $response->storageBox;</code></pre>
         'zfs_enabled' => false,
         'read_only' => false
     ]
-]);</code></pre>
+]);
 
-        <h3>Update a Subaccount</h3>
-        <p>Update a subaccount name description or labels.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->subaccounts($boxId)->update(10, [
+// Update subaccount details
+$subaccountsManager->update(10, [
     'name' => 'updated-sub-name',
     'description' => 'Updated description'
-]);</code></pre>
+]);
 
-        <h3>Change Home Directory</h3>
-        <p>Re-route the restricted directory for a subaccount.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->subaccounts($boxId)->changeHomeDirectory(10, '/public/new-uploads');</code></pre>
+// Change subaccount home directory
+$subaccountsManager->changeHomeDirectory(10, '/public/new-uploads');
 
-        <h3>Reset Subaccount Password</h3>
-        <p>Change the protocol password for a subaccount.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->subaccounts($boxId)->resetPassword(10, 'SecureSubPassword123!');</code></pre>
+// Reset subaccount password
+$subaccountsManager->resetPassword(10, 'SecureSubPassword123!');
 
-        <h3>Update Subaccount Access Settings</h3>
-        <p>Configure protocol flags dynamically for a subaccount.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->subaccounts($boxId)->updateAccessSettings(10, [
+// Update subaccount access settings
+$subaccountsManager->updateAccessSettings(10, [
     'samba_enabled' => true,
     'ssh_enabled' => true,
     'webdav_enabled' => false
-]);</code></pre>
+]);
 
-        <h3>Delete a Subaccount</h3>
-        <p>De-provision and delete a subaccount.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->subaccounts($boxId)->delete(10);</code></pre>
+// Delete a subaccount
+$subaccountsManager->delete(10);</code></pre>
       </section>
 
       <section id="snapshots" data-title="Snapshots">
         <h2>Snapshots</h2>
         <p>Capture point-in-time states of your Storage Box filesystems. List, find, create, edit descriptions, or delete snapshots.</p>
+        <pre><code>// Get snapshot manager for a specific Storage Box
+$snapshotsManager = HetznerStorageBox::storageBoxes()->snapshots($boxId);
 
-        <h3>List Snapshots</h3>
-        <p>Retrieve all snapshots created for a specific Storage Box.</p>
-        <pre><code>$snapshots = HetznerStorageBox::storageBoxes()->snapshots($boxId)->all();</code></pre>
+// List all snapshots
+$snapshots = $snapshotsManager->all();
 
-        <h3>Find a Snapshot</h3>
-        <p>Get details of a single snapshot by ID.</p>
-        <pre><code>$snapshot = HetznerStorageBox::storageBoxes()->snapshots($boxId)->find(20);</code></pre>
+// Find a snapshot by ID
+$snapshot = $snapshotsManager->find(20);
 
-        <h3>Create a Snapshot</h3>
-        <p>Create a point-in-time backup snapshot with description and custom labels.</p>
-        <pre><code>$newSnapshot = HetznerStorageBox::storageBoxes()->snapshots($boxId)->create([
+// Create a snapshot
+$newSnapshot = $snapshotsManager->create([
     'description' => 'Database backup snapshot',
     'labels' => [
         'env' => 'production'
     ]
-]);</code></pre>
+]);
 
-        <h3>Update a Snapshot</h3>
-        <p>Modify comments description or labels of a snapshot.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->snapshots($boxId)->update(20, [
+// Update snapshot description and labels
+$snapshotsManager->update(20, [
     'description' => 'Database backup snapshot - updated',
     'labels' => [
         'env' => 'production',
         'status' => 'archived'
     ]
-]);</code></pre>
+]);
 
-        <h3>Delete a Snapshot</h3>
-        <p>Remove a snapshot from the storage box.</p>
-        <pre><code>HetznerStorageBox::storageBoxes()->snapshots($boxId)->delete(20);</code></pre>
+// Delete a snapshot
+$snapshotsManager->delete(20);</code></pre>
       </section>
 
       <section id="storage-box-types" data-title="Storage Box Types">
@@ -448,7 +420,7 @@ try {
               <td>Create</td>
               <td><code>HetznerStorageBox::storageBoxes()->create($data)</code></td>
             </tr>
-            <tr>
+            <tr>  
               <td>Subaccounts</td>
               <td>List all</td>
               <td><code>HetznerStorageBox::storageBoxes()->subaccounts($boxId)->all()</code></td>

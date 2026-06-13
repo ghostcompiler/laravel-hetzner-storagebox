@@ -42,7 +42,11 @@ jobs:
             composer remove --dev vimeo/psalm phpstan/phpstan laravel/pint rector/rector --no-interaction --no-update
           fi
           composer require "illuminate/support:${{ matrix.laravel }}" "illuminate/contracts:${{ matrix.laravel }}" --no-interaction --no-update
-          composer update --prefer-dist --no-interaction --no-progress --ignore-platform-req=php
+          if [ "${{ matrix.php }}" = "8.5" ]; then
+            composer update --prefer-dist --no-interaction --no-progress --ignore-platform-req=php
+          else
+            composer update --prefer-dist --no-interaction --no-progress
+          fi
 
       - name: Validate composer.json
         run: composer validate
