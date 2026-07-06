@@ -274,17 +274,3 @@ Format code with Pint:
 ```bash
 vendor/bin/pint
 ```
-
----
-
-## Development Environment
-
-Built using **ServBay**
-
-<p align="center">
-  <img src="https://res.cloudinary.com/djgvfl1tv/image/upload/v1780667063/servbay_edc7jz.png" alt="ServBay" width="120">
-</p>
-
-- Mac M4 Tested
-- macOS Apple Silicon
-- Powered by ServBay
